@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTD Section Generator | GenAI Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #FAFAFA;
+            --white: #FFFFFF;
+            --text: #1a1a1a;
+            --text-dim: #888888;
+            --border: #e5e5e5;
+            --accent: #1a1a1a;
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 4rem;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--accent);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .logo-text {
+            font-family: 'Instrument Serif', serif;
+            font-size: 1.25rem;
+        }
+
+        .logo-text span {
+            color: var(--text-dim);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text);
+            font-size: 0.9rem;
+            transition: opacity 0.2s;
+        }
+
+        .nav-links a:hover {
+            opacity: 0.6;
+        }
+
+        .nav-pills {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-pill {
+            padding: 0.6rem 1.25rem;
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            background: var(--white);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-pill:hover {
+            border-color: var(--accent);
+        }
+
+        .nav-pill.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        /* Main Layout */
+        main {
+            display: grid;
+            grid-template-columns: 1fr 1.1fr;
+            min-height: calc(100vh - 70px);
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 4rem;
+            gap: 4rem;
+        }
+
+        @media (max-width: 1100px) {
+            main {
+                grid-template-columns: 1fr;
+                padding: 2rem;
+            }
+        }
+
+        /* Left Side - Hero + Form */
+        .left-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hero-text {
+            margin-bottom: 3rem;
+        }
+
+        .hero-text h1 {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(2.5rem, 5vw, 3.5rem);
+            font-weight: 400;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+        }
+
+        .hero-text h1::after {
+            content: '';
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: var(--accent);
+            border-radius: 50%;
+            margin-left: 0.4rem;
+            vertical-align: middle;
+        }
+
+        .hero-subtitle {
+            color: var(--text-dim);
+            font-size: 1rem;
+            max-width: 400px;
+        }
+
+        /* Form Container */
+        .form-container {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 2.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input {
+            padding: 0.85rem 0;
+            border: none;
+            border-bottom: 1px solid var(--border);
+            font-family: inherit;
+            font-size: 1rem;
+            background: transparent;
+            transition: border-color 0.2s;
+            color: var(--text);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-input::placeholder {
+            color: #bbb;
+        }
+
+        textarea.form-input {
+            min-height: 100px;
+            resize: vertical;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 0.25rem;
+        }
+
+        textarea.form-input:focus {
+            border-color: var(--accent);
+        }
+
+        .form-hint {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            margin-top: 0.5rem;
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        /* Module Pills */
+        .module-pills {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .module-pill {
+            padding: 0.75rem 1.5rem;
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 0.9rem;
+            background: var(--white);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 120px;
+        }
+
+        .module-pill:hover {
+            border-color: var(--accent);
+        }
+
+        .module-pill.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .module-pill-title {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .module-pill-desc {
+            font-size: 0.7rem;
+            opacity: 0.7;
+        }
+
+        /* Generate Button */
+        .generate-btn {
+            width: 100%;
+            padding: 1.1rem;
+            background: var(--accent);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Right Side - Output */
+        .right-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Pipeline */
+        .pipeline {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 1rem 1.25rem;
+            background: var(--white);
+            border-radius: 50px;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+            flex-wrap: wrap;
+        }
+
+        .pipeline-step {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.5rem 0.85rem;
+            background: var(--bg);
+            border-radius: 50px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            opacity: 0.4;
+            transition: all 0.3s;
+        }
+
+        .pipeline-step.active {
+            opacity: 1;
+            background: var(--accent);
+            color: white;
+        }
+
+        .pipeline-step.done {
+            opacity: 1;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .pipeline-arrow {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        /* Output Document */
+        .output-container {
+            background: var(--white);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .output-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .output-title {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .output-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .output-action {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            background: var(--white);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .output-action:hover {
+            border-color: var(--accent);
+        }
+
+        .output-content {
+            padding: 1.5rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        /* Placeholder */
+        .placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 300px;
+            color: var(--text-dim);
+            text-align: center;
+        }
+
+        .placeholder-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        /* CTD Document Styles */
+        .ctd-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .ctd-section-title {
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .ctd-subsection {
+            margin-left: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .ctd-subsection-title {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            font-size: 0.9rem;
+        }
+
+        .ctd-text {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        .ctd-highlight {
+            background: #fef3c7;
+            padding: 0.1rem 0.35rem;
+            border-radius: 4px;
+            color: var(--text);
+        }
+
+        /* Metrics Panel */
+        .metrics-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        @media (max-width: 900px) {
+            .metrics-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .metric-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.25rem;
+        }
+
+        .metric-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+        }
+
+        .metric-badge {
+            font-size: 0.65rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 50px;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .metric-badge.warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .metric-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-bar {
+            height: 4px;
+            background: var(--bg);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .metric-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.6s ease;
+        }
+
+        .metric-bar-fill.green { background: var(--success); }
+        .metric-bar-fill.yellow { background: var(--warning); }
+
+        /* Version & Trace Row */
+        .info-row {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 900px) {
+            .info-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .info-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.25rem;
+        }
+
+        .info-card-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .version-dropdown {
+            width: 100%;
+            padding: 0.6rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            background: var(--bg);
+            cursor: pointer;
+        }
+
+        .version-info {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            margin-top: 0.5rem;
+        }
+
+        /* Agent Trace */
+        .trace-item {
+            display: flex;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.8rem;
+        }
+
+        .trace-item:last-child {
+            border-bottom: none;
+        }
+
+        .trace-icon {
+            width: 24px;
+            height: 24px;
+            background: var(--bg);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            flex-shrink: 0;
+        }
+
+        .trace-title {
+            font-weight: 500;
+            margin-bottom: 0.1rem;
+        }
+
+        .trace-detail {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            font-family: monospace;
+        }
+
+        /* Footer */
+        .demo-footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        .demo-footer strong {
+            color: var(--text);
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">
+            <div class="logo-icon">CTD</div>
+            <div class="logo-text">DocGen <span>| Pharma AI</span></div>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#">Home</a></li>
+            <li><a href="#">About</a></li>
+            <li><a href="#">Documentation</a></li>
+        </ul>
+        <div class="nav-pills">
+            <div class="nav-pill active">Module 2.5</div>
+            <div class="nav-pill">Module 2.7</div>
+            <div class="nav-pill">Module 3.2</div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Left Section -->
+        <div class="left-section">
+            <div class="hero-text">
+                <h1>Generate CTD<br>sections</h1>
+                <p class="hero-subtitle">AI-powered regulatory document generation for pharmaceutical submissions. ICH CTD compliant.</p>
+            </div>
+
+            <div class="form-container">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Drug Name (INN)</label>
+                        <input type="text" class="form-input" id="drugName" placeholder="Pembrolizumab" value="Nexavumab">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Indication</label>
+                        <input type="text" class="form-input" id="indication" placeholder="Non-small cell lung cancer" value="Advanced NSCLC">
+                    </div>
+                </div>
+
+                <div class="section-title">CTD Module</div>
+                <div class="module-pills">
+                    <div class="module-pill active" data-module="2.5">
+                        <span class="module-pill-title">2.5</span>
+                        <span class="module-pill-desc">Clinical Overview</span>
+                    </div>
+                    <div class="module-pill" data-module="2.7">
+                        <span class="module-pill-title">2.7</span>
+                        <span class="module-pill-desc">Clinical Summary</span>
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label class="form-label">Clinical Data Summary</label>
+                    <textarea class="form-input" id="clinicalData" placeholder="Paste key clinical trial results...">Phase III NEXUS-01 (n=847): Nexavumab + chemo vs placebo + chemo in NSCLC PD-L1 ≥1%.
+
+OS: 22.1 vs 14.9 months (HR 0.68, p<0.0001)
+ORR: 48% vs 27%, PFS: 9.8 vs 5.4 months
+Safety: Grade ≥3 AEs 54% vs 42%, irAEs 28%</textarea>
+                    <div class="form-hint">Include trial design, efficacy results, and safety data</div>
+                </div>
+
+                <button class="generate-btn" id="generateBtn" onclick="generateDocument()">
+                    Generate CTD Section →
+                </button>
+            </div>
+        </div>
+
+        <!-- Right Section -->
+        <div class="right-section">
+            <!-- Pipeline -->
+            <div class="pipeline">
+                <div class="pipeline-step" id="step1">📄 Parse</div>
+                <span class="pipeline-arrow">→</span>
+                <div class="pipeline-step" id="step2">🔍 RAG</div>
+                <span class="pipeline-arrow">→</span>
+                <div class="pipeline-step" id="step3">🤖 Agent</div>
+                <span class="pipeline-arrow">→</span>
+                <div class="pipeline-step" id="step4">📝 Format</div>
+                <span class="pipeline-arrow">→</span>
+                <div class="pipeline-step" id="step5">✅ Validate</div>
+            </div>
+
+            <!-- Output Document -->
+            <div class="output-container">
+                <div class="output-header">
+                    <div class="output-title">Generated Document</div>
+                    <div class="output-actions">
+                        <button class="output-action">📋 Copy</button>
+                        <button class="output-action">📥 Export</button>
+                    </div>
+                </div>
+                <div class="output-content">
+                    <div class="placeholder" id="placeholder">
+                        <div class="placeholder-icon">📑</div>
+                        <div>Enter clinical data and generate<br>a CTD-compliant document</div>
+                    </div>
+                    <div class="hidden" id="ctdContent"></div>
+                </div>
+            </div>
+
+            <!-- Metrics -->
+            <div class="metrics-row">
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Compliance</span>
+                        <span class="metric-badge" id="badge1">--</span>
+                    </div>
+                    <div class="metric-value" id="score1">--%</div>
+                    <div class="metric-bar"><div class="metric-bar-fill green" id="bar1" style="width: 0%"></div></div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Accuracy</span>
+                        <span class="metric-badge" id="badge2">--</span>
+                    </div>
+                    <div class="metric-value" id="score2">--%</div>
+                    <div class="metric-bar"><div class="metric-bar-fill green" id="bar2" style="width: 0%"></div></div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Structure</span>
+                        <span class="metric-badge" id="badge3">--</span>
+                    </div>
+                    <div class="metric-value" id="score3">--%</div>
+                    <div class="metric-bar"><div class="metric-bar-fill green" id="bar3" style="width: 0%"></div></div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Hallucination</span>
+                        <span class="metric-badge warning" id="badge4">--</span>
+                    </div>
+                    <div class="metric-value" id="score4">--%</div>
+                    <div class="metric-bar"><div class="metric-bar-fill yellow" id="bar4" style="width: 0%"></div></div>
+                </div>
+            </div>
+
+            <!-- Version & Trace -->
+            <div class="info-row">
+                <div class="info-card">
+                    <div class="info-card-title">🔄 Prompt Version</div>
+                    <select class="version-dropdown">
+                        <option>v3.2 (current)</option>
+                        <option>v3.1</option>
+                        <option>v3.0</option>
+                    </select>
+                    <div class="version-info">847 evaluations • Updated Dec 8</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-card-title">🔗 LangChain Trace</div>
+                    <div id="agentTrace">
+                        <div class="trace-item" style="opacity: 0.4">
+                            <div class="trace-icon">⏳</div>
+                            <div>
+                                <div class="trace-title">Waiting...</div>
+                                <div class="trace-detail">agent.idle</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="demo-footer">
+        🎯 <strong>Demo Prototype</strong> • Built by Sam | Computer Vision & GenAI Engineer
+    </div>
+
+    <script>
+        // Module pill selection
+        document.querySelectorAll('.module-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                document.querySelectorAll('.module-pill').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+            });
+        });
+
+        // Nav pill selection
+        document.querySelectorAll('.nav-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+            });
+        });
+
+        async function generateDocument() {
+            const btn = document.getElementById('generateBtn');
+            const placeholder = document.getElementById('placeholder');
+            const content = document.getElementById('ctdContent');
+
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading-spinner"></div> Generating...';
+
+            // Reset pipeline
+            document.querySelectorAll('.pipeline-step').forEach(s => {
+                s.classList.remove('active', 'done');
+            });
+
+            const drugName = document.getElementById('drugName').value;
+            const indication = document.getElementById('indication').value;
+
+            // Animate pipeline
+            const steps = ['step1', 'step2', 'step3', 'step4', 'step5'];
+            const traces = [
+                { icon: '📄', title: 'Input Parser', detail: 'parse_clinical_data() → 847 tokens' },
+                { icon: '🔍', title: 'RAG Retrieval', detail: 'similarity_search(k=5) → 5 docs' },
+                { icon: '🤖', title: 'LangChain Agent', detail: 'CTDWriterAgent.invoke()' },
+                { icon: '📝', title: 'Formatter', detail: 'format_module_2_5()' },
+                { icon: '✅', title: 'Validator', detail: 'validate_ich() → passed' }
+            ];
+
+            const traceContainer = document.getElementById('agentTrace');
+
+            for (let i = 0; i < steps.length; i++) {
+                await delay(500);
+                if (i > 0) {
+                    document.getElementById(steps[i-1]).classList.remove('active');
+                    document.getElementById(steps[i-1]).classList.add('done');
+                }
+                document.getElementById(steps[i]).classList.add('active');
+
+                traceContainer.innerHTML = traces.slice(0, i + 1).map((t, idx) => `
+                    <div class="trace-item" style="opacity: ${idx === i ? 1 : 0.6}">
+                        <div class="trace-icon">${t.icon}</div>
+                        <div>
+                            <div class="trace-title">${t.title}</div>
+                            <div class="trace-detail">${t.detail}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            await delay(300);
+            document.getElementById(steps[4]).classList.remove('active');
+            document.getElementById(steps[4]).classList.add('done');
+
+            // Show content
+            placeholder.classList.add('hidden');
+            content.classList.remove('hidden');
+            content.innerHTML = generateCTD(drugName, indication);
+
+            // Animate metrics
+            animateMetric('score1', 'bar1', 'badge1', 94, 'Passing');
+            await delay(100);
+            animateMetric('score2', 'bar2', 'badge2', 97, 'Passing');
+            await delay(100);
+            animateMetric('score3', 'bar3', 'badge3', 91, 'Passing');
+            await delay(100);
+            animateMetric('score4', 'bar4', 'badge4', 8, 'Low', true);
+
+            btn.disabled = false;
+            btn.innerHTML = 'Generate CTD Section →';
+        }
+
+        function delay(ms) {
+            return new Promise(r => setTimeout(r, ms));
+        }
+
+        function animateMetric(scoreId, barId, badgeId, value, status, isInverse = false) {
+            document.getElementById(scoreId).textContent = value + '%';
+            document.getElementById(barId).style.width = value + '%';
+            document.getElementById(badgeId).textContent = status;
+        }
+
+        function generateCTD(drug, indication) {
+            return `
+                <div class="ctd-section">
+                    <div class="ctd-section-title">2.5.1 Product Development Rationale</div>
+                    <p class="ctd-text"><span class="ctd-highlight">${drug}</span> is a humanized monoclonal antibody targeting PD-1, developed for <span class="ctd-highlight">${indication}</span>.</p>
+                </div>
+                <div class="ctd-section">
+                    <div class="ctd-section-title">2.5.2 Overview of Clinical Efficacy</div>
+                    <p class="ctd-text">Phase III NEXUS-01 demonstrated significant OS improvement: <span class="ctd-highlight">22.1 months</span> vs 14.9 months (HR 0.68, p<0.0001). ORR was 48% vs 27%.</p>
+                </div>
+                <div class="ctd-section">
+                    <div class="ctd-section-title">2.5.3 Overview of Clinical Safety</div>
+                    <p class="ctd-text">Grade ≥3 AEs in <span class="ctd-highlight">54%</span> vs 42%. Immune-related AEs in 28%, generally manageable.</p>
+                </div>
+                <div class="ctd-section">
+                    <div class="ctd-section-title">2.5.4 Benefit-Risk Assessment</div>
+                    <p class="ctd-text">Favorable benefit-risk profile. Survival benefit outweighs manageable safety profile.</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
